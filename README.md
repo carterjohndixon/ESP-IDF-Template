@@ -1,6 +1,7 @@
 # idf_template
 
-Starting point for ESP-IDF projects in C++ on the ESP32-S3 N16R8.
+Starting point for ESP-IDF projects in C++, set up for ESP32-S3 N16R8 boards
+(16 MB flash, 8 MB PSRAM). For other boards, adjust `sdkconfig.defaults`.
 Don't build in here: copy it with `../new_idf_project.sh <name>`.
 
 ## Layout
@@ -16,8 +17,10 @@ main/main.cpp        app_main() and your tasks
 
 ```bash
 . ~/esp/esp-idf/export.sh          # load ESP-IDF into this terminal
-sudo chmod 666 /dev/ttyACM0        # until the dialout group is active
 ```
+
+On Linux, your user needs serial port access: `sudo usermod -aG dialout $USER`,
+then log out and back in.
 
 ## Commands
 
@@ -25,11 +28,15 @@ sudo chmod 666 /dev/ttyACM0        # until the dialout group is active
 |---|---|
 | `idf.py set-target esp32s3` | Once per new project: pick the chip |
 | `idf.py build` | Compile |
-| `idf.py -p /dev/ttyACM0 flash` | Upload |
-| `idf.py -p /dev/ttyACM0 monitor` | Serial monitor (exit: `Ctrl+]`) |
-| `idf.py -p /dev/ttyACM0 flash monitor` | Upload, then watch output |
+| `idf.py flash` | Upload |
+| `idf.py monitor` | Serial monitor (exit: `Ctrl+]`) |
+| `idf.py flash monitor` | Upload, then watch output |
 | `idf.py menuconfig` | Settings menu (Wi-Fi, logging, partitions, ...) |
 | `idf.py fullclean` | Delete the build to start fresh |
+
+`idf.py` finds the board's serial port automatically. If you have several
+boards plugged in, pick one with `-p`, e.g. `idf.py -p /dev/ttyACM0 flash`
+(Linux), `-p /dev/cu.usbmodem1101` (macOS) or `-p COM3` (Windows).
 
 ## Adding things
 
@@ -44,6 +51,6 @@ sudo chmod 666 /dev/ttyACM0        # until the dialout group is active
 
 ## Board notes
 
-- I2C: SDA = GPIO 8, SCL = GPIO 9 (our convention)
-- Onboard RGB LED: WS2812 on GPIO 48
+- I2C: any free GPIOs work; 8 (SDA) and 9 (SCL) are a common choice
+- Onboard RGB LED: WS2812, usually GPIO 48 (GPIO 38 on DevKitC-1 v1.1)
 - Avoid GPIO 0, 3, 45, 46 (boot strapping) and 19, 20 (USB)
